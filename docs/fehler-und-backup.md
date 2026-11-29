@@ -1,57 +1,54 @@
-[← Prev: Macro Library](makro-bibliothek.md) | [Home](../README.md) | [Next: Keyboard Shortcuts →](keyboard-shortcuts.md)
+[← Prev: Macro library](makro-bibliothek.md) | [Home](../README.md) | [Next: Keyboard shortcuts →](keyboard-shortcuts.md)
 
-# Error Panel & Sandbox
+# Error panel & backups
 
-The **⚠ Error** panel (bottom edge) is **one single surface** — output, runtime
-errors and the test sandbox all share the same field. There is no more page
-switching. The error sits in the output field; every action is a button above it:
+## The error panel
 
-| Button | Function |
-|--------|----------|
-| 🧪 Test | Syntax check + trial run of the loaded (AI) code — no real document changes |
-| 🔧 AI fix | Send error + code to the AI and get corrected code back (max. 3 attempts) |
-| 🔍 Translate | Translate the error message into German **1:1, in place** — the text is *replaced*, not duplicated. The button then becomes 🔙 **Original** and switches back (one button, two states — like a browser) |
-| 🐛 AI explains | Detailed AI explanation of the error in German (answer streams into the 🤖 AI panel) |
-| 🗑 Clear | Reset the field and its state |
+The ⚠ panel at the bottom of the window is one single field. Program output, runtime errors and the results of test runs all appear there, and the buttons above it act on whatever is currently shown.
+
+| Button | In the app | What it does |
+|--------|------------|--------------|
+| 🧪 Test | Testen | Checks the syntax of the loaded AI code and runs it on trial. The run happens inside a FreeCAD transaction that is rolled back afterwards, so the document stays unchanged |
+| 🔧 AI fix | KI korrigieren | Sends error and code to the AI and gets corrected code back. Up to three attempts, the remaining number is shown on the button |
+| 🔍 Translate | Übersetzen | Replaces the English error message with a plain German explanation. The button then shows 🔙 Original and switches back |
+| 🐛 AI explains | KI erklärt | The AI explains the error in detail. The answer appears in the 🤖 AI panel |
+| 🗑 Clear | Leeren | Empties the field |
+
+An example of what the translation does:
 
 ```
-Output / Error:
+AttributeError: 'NoneType' object has no attribute 'Shape'
 
-  AttributeError: 'NoneType' object has no attribute 'Shape'
+→ 🔍 Translate
 
-→ 🔍 Translate  →  same field now shows:
-
-  ❌ Object is None
-  »Shape« was called on None.
-  Possible causes: function returns None instead of an object …
-
-→ 🔙 Original   →  back to the English message
+❌ Object is None
+»Shape« was called on None.
+Possible causes: the function returns None instead of an object …
 ```
 
-Recognised error types when translating: `AttributeError` · `TypeError` ·
-`NameError` · `ImportError` · `No active document` · Shape errors · Constraint errors.
+(The real text is in German. It is shown in English here so the example stays readable.)
 
-**Good to know:** 🐛 AI explains and 🔧 AI fix always use the **real English
-error** — even while the German translation is on screen.
+The translator knows the common Python errors (AttributeError, TypeError, NameError, ImportError, SyntaxError, IndentationError, KeyError, IndexError and others) plus FreeCAD specific cases such as a missing active document, shape errors and constraint errors.
 
-Double-click a `»line N«` reference in the field to jump to that line in the editor.
+🐛 AI explains and 🔧 AI fix always send the original English message, even while the German translation is on screen. Models understand the original better.
 
-**Where the errors come from:**
-- **F5 / F9** runs and the **👁 Preview** place runtime errors here automatically and open the panel.
-- AI-generated code lands here for a 🧪 trial run before you replace your code.
+A double-click on a line reference like `line 12` or `Zeile 12` jumps to that line in the editor.
 
-> A separate **error-translator tab** lives in the left dock (Snippets area):
-> paste any English error and press **Ctrl+Enter** for a quick standalone translation.
+### Where errors come from
 
----
+- Runs with **F5** or **F9** and the **👁 Preview** put their runtime errors here and open the panel on their own.
+- AI-generated code lands here so you can test it with 🧪 before it replaces your code.
 
-# Backup System
+The trial run only protects the FreeCAD document. If the code writes files or changes settings, those changes stay.
 
-- Before every **✅ Replace**, a `.bak` file is created automatically
-- Backups are stored in a dedicated **`__backups__/`** subfolder next to the original file
-- Maximum **3 backups** per file (oldest are deleted automatically)
-- **↩ Backup** in the Actions panel loads the newest backup into the editor
-- On close with unsaved changes: Save / Discard / Cancel
+## Backups
+
+Before every **✅ Replace**, the editor saves a copy of the file.
+
+- Copies go into a `__backups__` folder next to the original file.
+- Each copy gets a time stamp in its name.
+- Up to three copies are kept per file. Older ones are deleted automatically.
+- **↩ Backup** in the Actions panel loads the newest copy into the editor.
 
 ```
 Macro folder/
@@ -62,6 +59,8 @@ Macro folder/
     └── my_script.py.20260615_203000.bak
 ```
 
+Backups need a saved file. If you close a tab with unsaved changes, the editor asks whether to save, discard or cancel.
+
 ---
 
-[← Prev: Macro Library](makro-bibliothek.md) | [Home](../README.md) | [Next: Keyboard Shortcuts →](keyboard-shortcuts.md)
+[← Prev: Macro library](makro-bibliothek.md) | [Home](../README.md) | [Next: Keyboard shortcuts →](keyboard-shortcuts.md)

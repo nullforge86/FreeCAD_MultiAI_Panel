@@ -624,11 +624,6 @@ Schlüssel aus Datei laden:
   → Key wird zur Laufzeit aus der Datei gelesen
   → nützlich wenn der Key regelmäßig rotiert wird
 
-OpenRouter:
-  Schlüssel aus Umgebungsvariable:
-    OPENROUTER_API_KEY=sk-or-…
-  Im Terminal vor FreeCAD setzen.
-
 Schlüssel bleiben zwischen FreeCAD-Sitzungen erhalten."""),
 
     ("⌨️ Tastenkürzel", """\

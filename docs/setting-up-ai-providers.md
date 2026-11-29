@@ -1,74 +1,55 @@
-[← Prev: AI Workflow & Presets](ki-workflow.md) | [Home](../README.md) | [Next: Macro from Description →](makro-generator.md)
+[← Prev: AI workflow & presets](ki-workflow.md) | [Home](../README.md) | [Next: Macros from a description →](makro-generator.md)
 
-# Setting Up AI Providers
+# Setting up AI providers
 
-This document lists supported providers and shows how to set up local (Ollama) and cloud providers.
+You can work with a local model on your own computer or with a cloud provider. Local means free, private and offline, but noticeably weaker at FreeCAD code. Cloud models know the FreeCAD API much better, but cost money and your requests leave the machine. Both can be set up side by side and switched at any time.
 
-## Supported providers (selection)
+## Supported providers
 
-- Ollama (local)
-- Anthropic (Claude)
-- OpenAI (ChatGPT)
-- GitHub Copilot
-- DeepSeek
-- Google Gemini
-- Groq
-- Mistral
-- Together AI
-- Hugging Face
-- xAI (Grok)
-- Fireworks AI
-- OpenRouter
-- Moonshot
-- Qwen (Alibaba)
-- Cohere
-- SambaNova
-- MiniMax
-- Llama API
+| Local | Cloud |
+|-------|-------|
+| Ollama | Anthropic (Claude), OpenAI (ChatGPT), GitHub Copilot, Google Gemini, DeepSeek, Groq, Mistral, OpenRouter, Together AI, Hugging Face, xAI (Grok), Fireworks AI, Moonshot, Qwen (Alibaba), Cohere, SambaNova, MiniMax, Llama API |
 
-For full provider/model details see the original README or the in‑app provider list.
+Each provider comes with a list of suggested models. 🔄 in ⚙ Settings fetches the current model list directly from the provider.
 
-## Ollama (local, free)
+## Ollama (local)
 
-Ollama runs locally and requires no API key. Recommended for offline/local usage.
-
-Steps:
+Ollama needs no account and no API key.
 
 ```bash
-# 1. Install Ollama: https://ollama.ai
-# 2. Download recommended model for FreeCAD code
-ollama pull qwen2.5-coder:7b   # recommended for FC11 macros
+# 1. Install Ollama (Linux; other systems: https://ollama.com)
+curl -fsSL https://ollama.com/install.sh | sh
 
-# Alternative general models
-ollama pull codellama
-ollama pull llama3
+# 2. Download a model. This one works best for FreeCAD code:
+ollama pull qwen2.5-coder:7b
 
-# 3. Start the Ollama service (runs on http://localhost:11434)
+# 3. Start the service if it is not running already (listens on http://localhost:11434)
 ollama serve
 ```
 
-In the editor: Settings → Source: `Ollama (Local)` → no API key needed → Reload models
+In the editor: ⚙ Settings → AI source **Ollama** → 🔄 reload models → pick the model. 🔌 checks whether Ollama answers.
 
-Tip: The editor detects installed code models and shows a hint if `qwen2.5-coder` is missing.
+If no code model is installed, the editor shows a hint suggesting `qwen2.5-coder`. Other models such as `llama3.1:8b` or `codellama` work too. The [Ollama field report](OLLAMA_ERFAHRUNGEN.md) compares them.
 
-## Cloud providers (Anthropic / OpenAI / others)
+Two things to know before you start: Ollama only uses a context window of 2,048 tokens unless told otherwise. The editor sends 8,192 by default, adjustable under **Context** in ⚙ Settings. And FC12 and FC13 are switched off for Ollama, because local models fail at them reliably.
 
-For cloud providers enter an API key in the welcome dialog or the settings (the editor saves it in FreeCAD settings).
+## Cloud providers
 
-In the editor: Settings → select provider → enter API key → press Tab (saved automatically)
+1. Create an API key in your account with the provider.
+2. In ⚙ Settings choose the provider under AI source.
+3. Paste the key into its field. It is saved as soon as you leave the field.
+4. 🔄 loads the model list, 🔌 checks that a key is stored.
 
-### OpenRouter
+The welcome dialog does the same on first start.
 
-Set the environment variable before starting FreeCAD:
+### Keeping keys in a file
 
-```bash
-export OPENROUTER_API_KEY=sk-or-...
-```
+Instead of the key you can enter `file:/path/to/keyfile`. The editor then reads the key from that file each time it is needed. This keeps the key out of FreeCAD's settings and makes rotating keys easier.
 
-## Security note
+## Security
 
-API keys are stored unencrypted in FreeCAD settings — do not use production keys with full account permissions. Consider using restricted keys or file-based keys where supported.
+FreeCAD's settings have no encryption, so keys stored there are saved in plain text. Use keys with a spending limit or restricted rights wherever the provider offers them, and don't use keys with full access to a production account. The `file:` option above helps if you want to control where the key is stored.
 
 ---
 
-[← Prev: AI Workflow & Presets](ki-workflow.md) | [Home](../README.md) | [Next: Macro from Description →](makro-generator.md)
+[← Prev: AI workflow & presets](ki-workflow.md) | [Home](../README.md) | [Next: Macros from a description →](makro-generator.md)

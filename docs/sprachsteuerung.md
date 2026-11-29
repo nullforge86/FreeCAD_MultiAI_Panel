@@ -1,72 +1,85 @@
-[← Prev: Feature Overview](feature-overview.md) | [Home](../README.md) | [Next: AI Workflow & Presets →](ki-workflow.md)
+[← Prev: Feature overview](feature-overview.md) | [Home](../README.md) | [Next: AI workflow & presets →](ki-workflow.md)
 
-# Voice Control (local & offline)
+# Voice control
 
-Operate the workbench **by voice** — navigate panels, trigger actions, and dictate text into the editor or the AI question field. Everything runs **locally and offline** (Vosk speech recognition + PulseAudio capture) — no external provider, no API key, nothing leaves your computer. Built with accessibility as the priority.
+With voice control you can open panels, trigger actions and dictate text into the editor or the AI question field. Speech recognition runs entirely on your computer. There is no external service, no API key, and no audio leaves the machine. It was built mainly for people who find mouse and keyboard hard to use.
 
-Open it via the **🎤 Sprache** toolbar button.
+Voice control currently understands **German** only. The commands below are therefore German words.
+
+Open it with the 🎤 button in the toolbar (label: Sprache).
 
 ## Setup
 
-Two recognition engines are supported (switch with the **🎯 Genauer (Whisper)** checkbox in the panel):
+There are two recognition engines. Install one or both:
 
 ```bash
-pip install vosk             # fast engine (small footprint)
-pip install faster-whisper   # accurate engine — much better with accents/dialects
+pip install vosk             # fast and light
+pip install faster-whisper   # slower, but much better with accents and dialects
 ```
-Recording uses the system tool `parec` / `pw-record` (no PortAudio needed).
 
-- **Vosk** — German model into `~/.cache/vosk/`: small `vosk-model-small-de-0.15` (~45 MB) or large `vosk-model-de-0.21` (~1.9 GB, preferred).
-- **Whisper** — the `small` model is downloaded automatically on first use (~0.5 GB, cached). This is the **default** when `faster-whisper` is installed, because it handles individual pronunciation and dialects far better.
-- **Flatpak:** FreeCAD needs microphone access (`--socket=pulseaudio`, usually already granted).
-- Without a model you can still **type** commands into the panel's text field.
+On Flatpak, use the embedded Python as described in [Requirements & installation](requirements.md#installing-into-the-right-python).
 
-## Start listening
+**Whisper** downloads its `small` model (about 0.5 GB) on first use and caches it. If `faster-whisper` is installed, Whisper is the default.
 
-- Click **🎤 Zuhören** or press **F4** — speak, then pause; recognition **stops automatically** at the pause. No key to hold down.
-- **Freihand** checkbox — keeps listening after each command for fully hands-free use.
-- The **level bar** moves when the microphone picks you up ("I hear you").
-- The model is loaded **once in the background** when the panel opens (large model ~15 s → status "Bereit"), after that every start is instant.
+**Vosk** needs a German model, which you download from [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models) and unpack into `~/.cache/vosk/`. The large `vosk-model-de-0.21` (about 1.9 GB) recognises noticeably better than the small `vosk-model-small-de-0.15` (about 45 MB) and is used first if both are there. A model in a different location can be set with the environment variable `VOSK_MODEL_DE`.
 
-## Modes — three big buttons
+The checkbox **🎯 Genauer (Whisper)** in the panel switches between the two engines.
 
-Instead of a dropdown (which needs open-then-select), the mode is chosen with **one** large, always-visible button:
+**Recording** uses the system tools `parec`, `pw-record` or `ffmpeg`, whichever is present. They come with PulseAudio and PipeWire. PortAudio and `sounddevice` are deliberately not used, because they are missing in the FreeCAD Flatpak. The Flatpak needs microphone access (`--socket=pulseaudio`), which is usually granted already.
 
-- **🧭 Befehle** — control panels & actions
-- **✍ Editor** — dictate text into the code editor
-- **✍ KI** — dictate into the AI question field
+Without any model you can still type commands into the panel's text field.
 
-Switch by clicking a button, or by voice: "diktat editor" · "diktat ki" · "befehle".
+## Listening
 
-## Commands (Befehle mode)
+Click **🎤 Zuhören** or press **F4**, speak, then pause. Recognition stops by itself at the pause, so there is no key to hold down.
 
-- **Panels:** "öffne/schließe Dateien | KI | Einstellungen | Fehler | Tools | Werkzeuge …"
-- **Actions:** "speichern · ausführen · suche · formatieren · hilfe · KI fragen · auswahl ausführen"
-- **"stop"** aborts a running execution / AI request (or stops listening)
-- **"rückgängig"** = undo (Ctrl+Z)
-- **Risky actions** ("neu laden", "ausführen") ask first → say **"ja"** to confirm, "nein" to cancel. This protects against misrecognition.
+- The level bar moves when the microphone picks you up.
+- The checkbox **Freihand** keeps listening after each command, for completely hands-free use.
+- The model loads once in the background when the panel opens. The large Vosk model takes about 15 seconds until the status says "Bereit". After that, every start is instant.
 
-## Dictation (Editor / KI mode)
+## Three modes
 
-- Spoken words are inserted as text at the cursor.
-- **Punctuation words:** "neue zeile" (line break), "punkt", "komma", "fragezeichen", "doppelpunkt", "klammer auf/zu", "leerzeichen" …
-- **"lösche"** removes the last word — voice correction, no keyboard needed.
-- **"abschicken"** (KI mode) sends the dictated question straight to the AI.
+The mode is chosen with three large buttons that are always visible. That saves the extra step a dropdown would need.
 
-## Accuracy
+| Button | Mode | Switch by voice |
+|--------|------|-----------------|
+| 🧭 Befehle | Commands for panels and actions | "befehle" |
+| ✍ Editor | Dictation into the code editor | "diktat editor" |
+| ✍ KI | Dictation into the AI question field | "diktat ki" |
 
-- **Engine choice:** **Whisper** (default, if installed) handles individual pronunciation, accents and German dialects far better than **Vosk** — Vosk is faster but less robust. Switch anytime with the 🎯 checkbox.
-- In **Befehle** mode the recognition is biased toward the **known command vocabulary** (a hard word list for Vosk, a prompt hint for Whisper), so command misrecognitions are rare.
-- On top of that, commands and panel names use **fuzzy matching** — near-misses still hit the right command (e.g. "schliese"/"schlisse" → *schließen*, "ausfüren" → *ausführen*). Great for dialects and slightly-off recognition.
-- **Dictation** (free text) benefits most from Whisper or the large Vosk model.
-- Neither engine is trained on *your personal* voice — accuracy comes from the engine, the vocabulary bias, and fuzzy matching, not from a per-user training step.
+## Commands
 
-## Notes & limits
+In 🧭 Befehle mode:
 
-- Speak clearly, keep a short pause at the end, and use a quiet room — small models are most confused by background noise.
-- Abort/stop takes effect at the next recognized utterance.
-- Requires `parec`/`pw-record`/`ffmpeg` (present on PipeWire/PulseAudio systems). PortAudio/`sounddevice` is intentionally **not** used because it is missing in the FreeCAD Flatpak.
+- **Panels:** "öffne …" or "schließe …" followed by a panel name, for example Dateien, KI, Einstellungen, Fehler, Tools or Werkzeuge.
+- **Actions:** "speichern", "ausführen", "auswahl ausführen", "suche", "formatieren", "hilfe", "KI fragen".
+- **"stop"** stops a running macro or AI request, or stops listening.
+- **"rückgängig"** undoes the last change, like Ctrl+Z.
+
+Actions with side effects, such as "neu laden" and "ausführen", ask before they run. Say **"ja"** to confirm or **"nein"** to cancel. A misheard word should never run a macro by accident.
+
+## Dictation
+
+In the two dictation modes, recognised words are inserted at the cursor.
+
+- Punctuation is spoken: "neue zeile", "punkt", "komma", "fragezeichen", "doppelpunkt", "klammer auf", "klammer zu", "leerzeichen" and more.
+- **"lösche"** removes the last word, so you can correct mistakes without the keyboard.
+- **"abschicken"** in ✍ KI mode sends the dictated question to the AI right away.
+
+## How accurate is it?
+
+Whisper copes much better with individual pronunciation, accents and German dialects. Vosk is faster but gets confused more easily.
+
+In command mode the recogniser is steered towards the known command words. Vosk gets a fixed word list, Whisper a prompt hint. On top of that, commands and panel names are matched loosely, so near misses still work: "schliese" or "schlisse" become "schließen", "ausfüren" becomes "ausführen".
+
+Free dictation is harder and benefits most from Whisper or the large Vosk model. Neither engine learns your personal voice. Accuracy comes from the engine, the vocabulary hint and the loose matching.
+
+## Tips and limits
+
+- Speak clearly, leave a short pause at the end, and avoid background noise. Small models suffer most from noise.
+- "stop" takes effect at the next recognised utterance, not in the middle of one.
+- The recording tools mentioned above must be installed. On current Linux desktops with PipeWire or PulseAudio they normally are.
 
 ---
 
-[← Prev: Feature Overview](feature-overview.md) | [Home](../README.md) | [Next: AI Workflow & Presets →](ki-workflow.md)
+[← Prev: Feature overview](feature-overview.md) | [Home](../README.md) | [Next: AI workflow & presets →](ki-workflow.md)

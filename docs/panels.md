@@ -1,392 +1,320 @@
-[← Prev: The User Interface](oberflaeche.md) | [Home](../README.md) | [Next: Feature Overview →](feature-overview.md)
+[← Prev: The user interface](oberflaeche.md) | [Home](../README.md) | [Next: Feature overview →](feature-overview.md)
 
-# Panels in Detail
+# Panels in detail
 
-## ⚙ Settings Panel
+This page walks through every panel in toolbar order. The German label from the app is shown in brackets after each heading.
 
-The panel is scrollable — all sections are accessible even in a small dock window.
+- [⚙ Settings](#-settings-einst)
+- [🤖 AI panel](#-ai-panel-ki)
+- [🎛 Actions](#-actions-akt)
+- [🧩 Snippets & API](#-snippets--api)
+- [📂 File browser](#-file-browser-dat)
+- [🧰 Tools & Library](#-tools--library-tools--bib)
+- [🔧 Tools](#-tools-werkz)
+- [🎤 Voice control](#-voice-control-sprache)
+- [⚠ Error panel](#-error-panel-fehler)
+- [♿ Help & Access](#-help--access-hilfezugang)
 
-### QUICK START
-Three profile buttons set template, temperature, mode and thinking to proven values with one click:
-- **🎯 FreeCAD Code** – Part-Script template, temperature 0.2, expert mode
-- **💬 Explanation** – Python Expert template, temperature 0.7, beginner mode
-- **🧠 Thinking** – Part-Script template + Extended Thinking (Anthropic only)
+## ⚙ Settings (Einst.)
 
-### AI SOURCE
-- **AI source** select (dropdown with all 19 providers)
-- **🔄 Reload models** – fetch a fresh model list from the provider
-- **🔌 Connection test** – checks without an AI request whether Ollama is reachable or an API key is stored; result appears as a label below the model box
+Everything that controls how the AI behaves. The panel scrolls, so all sections stay reachable in a small dock.
 
-### PRESET
-Menu button ("── Choose preset ──"): the ★ Quick presets appear at the top level,
-all other categories (🔧 Code · ⚡ FC: Performance · 🧱 FreeCAD: Create ·
-🔍 FreeCAD: Analyse · 📦 FreeCAD: Extend) as submenus.
+**Quick start.** Three buttons set template, temperature, mode and thinking to values that work well together:
 
-### MODEL PARAMETERS
-- **Temperature** 0.0–2.0 (recommended: 0.0–0.3 for code, 0.5–0.8 for documentation)
-- **Top-P · Top-K · Max Tokens · Context** — all values are saved **per model** and loaded automatically on switch
+- **🎯 FreeCAD Code:** Part-Script template, temperature 0.2, expert mode
+- **💬 Explanation:** Python Expert template, temperature 0.7, beginner mode
+- **🧠 Thinking:** Part-Script template with Extended Thinking (Anthropic only)
 
-### MODE
-- 🟢 **Beginner** – detailed explanations in plain language
-- 🔵 **Expert** – concise, technical responses
-- Selection is **automatically restored** on the next start
+**AI source.** A dropdown with all 19 providers. 🔄 fetches a fresh model list from the provider. 🔌 runs a connection test without sending an AI request: for Ollama it checks whether the service answers, for cloud providers whether a key is stored. The result appears below the model box.
 
-### COLOUR SCHEME
-- 🌙 Dark / ☀ Light – switches all colours immediately, selection is saved
+**Preset.** A menu button. The five ★ quick presets sit at the top level, the other categories (🔧 Code, ⚡ FC: Performance, 🧱 FreeCAD: Create, 🔍 FreeCAD: Analyse, 📦 FreeCAD: Extend) open as submenus. The [AI workflow](ki-workflow.md#ai-presets) page lists them.
 
-### API KEYS
-- Enter & auto-save API key per provider
-- Alternative: enter `file:/path/to/key-file` → key is read from the file at runtime
+**Model parameters.** Temperature from 0.0 to 2.0, plus Top-P, Top-K, Max Tokens and Context. For code, 0.0 to 0.3 works best. For explanations and documentation, 0.5 to 0.8 reads more naturally. All values are stored per model and come back when you switch to that model again. **Context** is the context window that Ollama receives as `num_ctx`.
 
-### SYSTEM PROMPT ADDITION
-- Free text field for custom instructions to the AI
-- **📋 button** opens a template menu with predefined prompts:
-  - 🧱 FreeCAD Part-Script (forces `Part.makeBox + .cut()`, no `Part::Cut`)
-  - 🤖 FreeCAD AI FC14 JSON Tools (for JSON tool-calling with FC14)
-  - 🐍 Python Expert (standard)
-  - 🔍 Code Analysis
-  - 📐 Parametric Model
-  - 🛡 Security Review
-- The template can be edited directly in the field after loading
-- If the text starts with **"You are"** → it replaces the base prompt entirely
-- Otherwise → it is appended to the base prompt
+**Mode.** 🟢 **Beginner** gives detailed answers in plain language, 🔵 **Expert** keeps them short and technical. The choice is remembered.
 
-### RETENTION
-- **Max. sessions** – maximum number of stored chat sessions
+**Colour scheme.** 🌙 Dark or ☀ Light. Takes effect immediately and is remembered.
 
-### AUTO-INSERT
-- When active: AI response is **automatically** inserted at the found position after stream end (equivalent to manually clicking ➕ Insert)
+**API keys.** One key per provider, saved automatically. Instead of the key itself you can enter `file:/path/to/keyfile`. The key is then read from that file each time it is needed, which helps if you rotate keys or don't want them in FreeCAD's settings.
 
-### THINKING (ANTHROPIC)
-- **Off** (default) – normal mode
-- **On** – Extended Thinking with 8,000 budget tokens; `temperature` and `top_p` are automatically omitted (API requirement)
-- Only effective with Anthropic models
+**System prompt addition.** Your own instructions for the AI. The 📋 button loads a template that you can edit afterwards:
 
-## 🤖 AI Panel
-- **One combined field** for input and response, subdivided internally by labels only:
-  - **❓ Question:** at the top – enter a question or task freely (overrides the selected preset)
-  - **Code block:** below – paste code to analyse or edit (type `/snippetname` → snippet autocomplete opens)
-  - **AI response:** at the bottom – response appears live-streamed; same green background as the input areas, separated only by the label
-  - All three areas are **freely resizable** — drag the boundary between them with the mouse
-  - Question + code block are sent to the AI together on `🤖 Ask`
-- **Project context** – collapsible section (▶ 📌) at the bottom of the panel; its content is sent with every AI call as background information. Collapsed by default so the input and response fields get the full panel height
-- **Search/Replace** (Ctrl+F) – directly in the panel
-- **💾 Save session** – save chat history + AI response + provider as `.json`
-- **📂 Load session** – restore a saved session
-- **🧹 Reset history** – clears the entire chat history and display
-- Chat history with automatic compacting
+| Template | Purpose |
+|----------|---------|
+| 🧱 FreeCAD Part-Script | Forces `Part.makeBox` with `.cut()` instead of the error-prone `Part::Cut` feature |
+| 🤖 FreeCAD AI FC14 JSON Tools | For JSON tool calling with FC14 |
+| 🐍 Python Expert | General coding |
+| 🔍 Code Analysis | Structured error analysis with line numbers |
+| 📐 Parametric Model | All dimensions as constants, complete script |
+| 🛡 Security Review | Findings rated critical, medium or low |
 
-## 🎛 Actions Panel
-All action buttons at a glance, grouped into sections:
+If your text starts with "You are", it replaces the built-in base prompt completely. Anything else is appended to it.
 
-**Search field / AI input**
+**Retention.** How many chat sessions are kept (default 20).
 
-| Button | Function |
-|--------|----------|
-| 📥 Load | Load selected code from editor into AI input field |
-| 🔍 Mark | Search & highlight AI input field content in editor |
-| 🗑 Clear | Empty the AI input field |
+**Auto-insert.** When switched on, the AI response is inserted at the marked position as soon as streaming ends, just as if you had clicked ➕ Insert. Leave it off if you want to read the answer first.
 
-**AI Actions**
+**Thinking (Anthropic).** Off by default. When on, Claude gets a thinking budget of 8,000 tokens. Temperature and Top-P are left out of the request because the API does not accept them together with thinking. Other providers ignore this switch.
 
-| Button | Function |
-|--------|----------|
-| 🤖 Ask | Query the AI (with current preset); turns into **⏹ Stop** while streaming to cancel the request |
-| 🔎 Analyse | Explain entire code immediately (no selection needed) |
-| 🔍 Plan | **Plan mode** – display and confirm AI response before inserting |
-| ✅ Replace | Replace highlighted block with AI response |
-| ➕ Insert | Append AI response after the highlighted block |
-| 👁 Preview | Run AI response (or editor code) directly in FreeCAD → embedded 3D viewport opens as an editor tab (▶ Run turns into ⏹ Stop while running) |
+## 🤖 AI panel (KI)
 
-> **Running your own editor code:** press **F5** (whole macro) or **F9** (selected
-> lines only) — no button needed. Press F5 again to abort a running execution.
+Where you talk to the AI. Question, code and answer share one field, split into three areas that you can resize by dragging the borders between them:
+
+- **❓ Question** at the top. Anything you type here takes priority over the selected preset.
+- **Code block** in the middle. Paste the code the question is about. Typing `/` followed by a snippet name opens snippet completion.
+- **AI response** at the bottom, streamed live.
+
+🤖 Ask sends question and code together.
+
+Further down:
+
+- **📌 Project context** is a collapsible section at the bottom. Text you put here goes along with every request as background. Below it you can choose a project folder, which is explained under [Project folder as context](ki-workflow.md#project-folder-as-context).
+- **Search and replace** with Ctrl+F works inside the panel.
+- **💾 Save session** writes chat history, last response, provider and model to a `.json` file. **📂 Load session** restores it.
+- **🧹 Reset history** clears the conversation.
+
+The chat history stays in place between questions, so follow-ups build on earlier answers. Once it grows past 5,000 characters, the oldest part is summarised automatically.
+
+## 🎛 Actions (Akt.)
+
+All buttons for working with AI responses and files, grouped by purpose.
+
+**AI input**
+
+| Button | What it does |
+|--------|--------------|
+| 📥 Load | Copies the code selected in the editor into the AI input |
+| 🔍 Mark | Finds the AI input in the editor and highlights it |
+| 🗑 Clear | Empties the AI input |
+
+**AI actions**
+
+| Button | What it does |
+|--------|--------------|
+| 🤖 Ask | Sends the request with the current preset. Turns into ⏹ Stop while the answer streams |
+| 🔎 Analyse | Explains the entire file, no selection needed |
+| 🔍 Plan | Plan mode: shows the new code in a dialog before anything is replaced |
+| ✅ Replace | Replaces the highlighted block with the AI response, after creating a backup |
+| ➕ Insert | Inserts the AI response after the highlighted block |
+| 👁 Preview | Runs the AI response (or the editor code) in FreeCAD and opens a 3D view as an editor tab |
+
+You don't need a button to run your own code. **F5** runs the whole macro, **F9** only the selected lines.
 
 **File**
 
-| Button | Function |
-|--------|----------|
-| 💾 Save | Save current file |
-| 💾✕ Save & close | Save and close tab |
-| ↺ Reload | Reload file (discards unsaved changes) |
-| ↩ Backup | Load newest .bak backup into editor |
+| Button | What it does |
+|--------|--------------|
+| 💾 Save | Saves the current file |
+| 💾✕ Save & close | Saves and closes the tab |
+| ↺ Reload | Loads the file from disk again and discards unsaved changes |
+| ↩ Backup | Loads the newest backup into the editor |
 
 **Editor**
 
-| Button | Function |
-|--------|----------|
-| ☰ Select all | Select all code |
-| ✕ Delete | Delete selection |
-| ✨ autopep8 / 🪄 Indent | Auto-format code |
+| Button | What it does |
+|--------|--------------|
+| ☰ Select all | Selects all code |
+| ✕ Delete | Deletes the selection |
+| ✨ autopep8 / 🪄 Indent | Formats the code. Without autopep8 installed, only indentation is fixed |
 
 **Library**
 
-| Button | Function |
-|--------|----------|
-| 📚 Save | Save current editor content to the macro library |
-| 🤖📚 AI→Lib | Save the AI response to the macro library (flagged as AI-generated) |
+| Button | What it does |
+|--------|--------------|
+| 📚 Save | Saves the editor content to the macro library |
+| 🤖📚 AI→Lib | Saves the AI response to the library, marked as AI-generated |
 
-> Navigation (jump to line, code tree, bookmarks), Edit & Check and Cleanup live in the **🔧 Tools panel** — see below.
+## 🧩 Snippets & API
 
-## 🧩 Snippets & API Panel
+One panel with two sub-tabs.
 
-**📦 Snippets** and **💡 API Hints** share **one panel** with two sub-tabs (open it
-via the 🧩 toolbar button, then switch between the sub-tabs).
+### 📦 Snippets
 
-### 📦 Snippets (sub-tab)
+**Built-in snippets** work offline and are sorted into Document, Part, Sketcher, Mesh, Draft and PartDesign. Click one to see a preview. **↪ Into editor** or a double-click inserts it at the cursor, **📋 Copy** puts it on the clipboard.
 
-**Local (Offline)**
-- Categories: Document · Part · Sketcher · Mesh · Draft · PartDesign
-- Click snippet → preview appears
-- **↪ Into editor** or **double-click** → insert at cursor position
-- **📋 Copy** → to clipboard
+**Your own snippets:** select code in the editor, click **💾 Save selected code as snippet** and give it a name. It appears under ⭐ My snippets and is stored permanently in FreeCAD's settings.
 
-**Custom Snippets**
-- Select code in editor → **💾 Save selected code as snippet**
-- Enter a name → appears under ⭐ My Snippets
-- Saved permanently in FreeCAD settings
+**Online snippets** come from the official FreeCAD repository on GitHub. Previews load in the background, so the interface does not freeze, and the last 50 previews are cached.
 
-**Online (GitHub)**
-- Loads real FreeCAD macros directly from the official FreeCAD GitHub repo
-- Preview loaded asynchronously (no UI freeze)
-- Preview cache (max. 50 entries) for fast re-display
+**Quick access from the AI input:** type `/` and a list pops up. Keep typing to filter it, then press Enter or click to load the snippet.
 
-**Quick access in AI input field**
-- Type `/` → popup opens automatically
-- Continue typing to filter the list live
-- Enter or click → snippet is loaded into the input field
+### 💡 API hints
 
-### 💡 API Hints (sub-tab)
-Offline quick reference for all important FreeCAD Python commands:
-- **App** · Part · Sketcher · Mesh · Draft · Placement · Selection · GUI/View
-- Search field: multiple words at once (e.g. `part shape`, `mesh vector`)
-- Click a command → description appears below
-- **📋 Copy signature** → paste directly into editor or AI input field
+An offline reference for the most important FreeCAD Python commands, covering App, Part, Sketcher, Mesh, Draft, Placement, Selection and GUI/View. The search field accepts several words at once, for example `part shape` or `mesh vector`. Click a command to see its description, and **📋 Copy signature** to paste it wherever you need it.
 
-## 📂 File Browser
-- Freely resizable (drag the panel edge)
-- **Navigation:** ⬆ folder up · 🏠 home directory · 📁 macro folder — compact icon buttons with tooltips; the path field sits on its own full-width row below (Enter jumps to the path)
-- **Filter:** `.py` only / `.FCMacro` only / all files
-- **Double-click:** `.py`/`.FCMacro` → open in editor · other files → copy path
-- **Right-click** on a file/folder → context menu: 📂 open in editor · 📁 navigate here · 🗂 set as macro path · 📄 new file here · 📋 copy path · ★ bookmark
-- **Bookmarks:** ☆ button → remember folder
+## 📂 File browser (Dat.)
 
-## 🧰 Tools & Library Panel
+- **Navigation:** ⬆ one folder up, 🏠 home folder, 📁 macro folder. The path field below accepts a path directly, Enter jumps there.
+- **Filter:** only `.py`, only `.FCMacro`, or all files.
+- **Double-click:** opens `.py` and `.FCMacro` files in the editor. For other files it copies the path.
+- **Right-click:** open in editor, navigate here, set as macro folder, new file here, copy path, add bookmark.
+- **Bookmarks:** the ☆ button remembers the current folder.
 
-**🛠 Tools** and **📚 Library** share **one panel** with two sub-tabs (open it via
-the 🧰 toolbar button, then switch between the **🛠 KI-Tools** and **📚 Library**
-sub-tabs).
+## 🧰 Tools & Library (Tools & Bib.)
 
-### 🛠 KI-Tools (sub-tab)
+One panel with two sub-tabs.
 
-Contains three sections as collapsible areas:
+### 🛠 AI tools (KI-Tools)
 
-**📄 FreeCAD Document Context**
-Current document state (objects, types, placement) is automatically appended to every AI prompt.
-→ The AI "sees" what is currently open in FreeCAD.
+Three collapsible sections.
 
-**🛠 Direct Tools**
-Predefined, safe FreeCAD operations — no coding required:
+**📄 FreeCAD document context.** The state of the open document (objects, types, placements) is added to every AI request, so the AI knows what you are working on.
+
+**🛠 Direct tools.** Ready-made FreeCAD operations that you fill in like a form, without writing code:
 
 | Tool | Parameters |
 |------|------------|
-| **Create primitive** | Type (Box/Cylinder/Sphere/Cone/Torus), dimensions, position |
-| **Boolean operation** | Type (Cut/Fuse/Common), base object, tool object |
-| **Set placement** | Object name, X/Y/Z, rotation axis, rotation angle |
-| **List objects** | — (shows all objects + TypeId) |
-| **Run macro** | Free Python code as fallback |
+| Create primitive | Box, cylinder, sphere, cone or torus, with dimensions and position |
+| Boolean operation | Cut, Fuse or Common, with base and tool object |
+| Set placement | Object name, X/Y/Z, rotation axis and angle |
+| List objects | None. Shows all objects with their TypeId |
+| Run macro | Any Python code, as a fallback |
+| List project files | Shows the files of the chosen project folder |
+| Read project file | Shows the content of one file from the project |
+| Search project | Searches the project folder for a term |
 
-Every operation runs inside a FreeCAD undo transaction → fully reversible.
-Result buttons: **▶ Run** · **📥 Into editor** · **➕ Append**
+Operations that change the document run inside a FreeCAD undo transaction, so Ctrl+Z in FreeCAD takes them back. The three project tools only read. The result can be run (▶ Run), copied into the editor (📥 Into editor) or appended (➕ Append).
 
-**📋 Log**
-All executions with timestamp, ✅/❌ status and output. 🗑 Clear button.
+**📋 Log.** Every execution with time, ✅ or ❌ and its output. 🗑 clears the log.
 
-### 📚 Library (sub-tab)
+### 📚 Library (Bibliothek)
 
-See [Macro Library](makro-bibliothek.md) for details.
+Your own macro collection. Described on the [macro library](makro-bibliothek.md) page.
 
-## 🔧 Tools Panel
+## 🔧 Tools (Werkz.)
 
-**Code tree:** all `def`/`class` listed automatically → double-click jumps to definition
+Editing helpers for the code in the editor.
+
+**Code tree.** All `def` and `class` definitions of the current file. A double-click jumps to the definition.
 
 **Navigation**
 
-| Function | Description |
-|----------|-------------|
-| Jump to line | Enter line number → Enter |
-| Bookmarks | ＋ set · ↑↓ navigate · 🗑 delete |
+| Function | How |
+|----------|-----|
+| Jump to line | Enter a line number and press Enter |
+| Bookmarks | ＋ sets one, ↑ ↓ move between them, 🗑 deletes |
 
-**Edit & Check**
+**Edit & check**
 
-| Button | Function |
-|--------|----------|
-| → Indent / ← Unindent | Indent/unindent selection by 4 spaces |
-| # Toggle | Add or remove comment character |
-| ⧉ Duplicate | Duplicate selection/line |
-| ✂ Delete | Delete selection/line |
-| ⬆ / ⬇ Move | Move line(s) up/down |
-| ABC / abc / Abc | Transform case |
-| ↺ Statistics | Lines, comments, def, class, import, characters |
-| ▶ Syntax check | Check Python syntax → error location with line number |
+| Button | What it does |
+|--------|--------------|
+| → Indent / ← Unindent | Shifts the selection by four spaces |
+| # Toggle | Comments lines in or out |
+| ⧉ Duplicate | Duplicates the selection or line |
+| ✂ Delete | Deletes the selection or line |
+| ⬆ / ⬇ Move | Moves lines up or down |
+| ABC / abc / Abc | Changes the case |
+| ↺ Statistics | Counts lines, comments, functions, classes, imports and characters |
+| ▶ Syntax check | Checks the Python syntax and reports the line of the first error |
 
 **Cleanup**
 
-| Button | Function |
-|--------|----------|
-| ␣ Trailing spaces | Remove whitespace at end of lines |
-| ⬜ Max 2 blank lines | Trim more than 2 consecutive blank lines |
-| ¶ Trailing blank lines | Remove blank lines at end of file |
-| Remove BOM | Remove UTF-8 byte-order mark from file |
+| Button | What it does |
+|--------|--------------|
+| ␣ Trailing spaces | Removes spaces at line ends |
+| ⬜ Max 2 blank lines | Reduces longer runs of blank lines to two |
+| ¶ Trailing blank lines | Removes blank lines at the end of the file |
+| Remove BOM | Removes the UTF-8 byte order mark |
 
-## ♿ Help+Access Panel
+## 🎤 Voice control (Sprache)
 
-One dock with four tabs: **🤝 Assist.** (interactive assistant) · **🔧 Helper** (dyslexia assistant + vision) · **♿ Access** (accessibility settings) · **❓ Help** (built-in documentation). The individual tabs are described below.
+Control the workbench by voice and dictate text into the editor or the AI question field. Recognition runs entirely on your computer. Click **🎤 Zuhören** or press **F4**, speak, and pause. Recognition stops on its own at the pause. Three large buttons switch between commands (🧭 Befehle), dictation into the editor (✍ Editor) and dictation into the AI question (✍ KI).
 
-### ❓ Help Tab
+Setup and the full command list are on the [voice control](sprachsteuerung.md) page.
 
-Searchable, collapsible built-in documentation covering all panels, workflows,
-shortcuts and known limitations. The search field filters sections live —
-matching sections expand automatically.
+## ⚠ Error panel (Fehler)
 
-## 🔧 Helper Panel (Accessibility & Vision)
+Output, runtime errors and the test sandbox share a single field at the bottom of the window. The buttons above it test AI code, translate the error into German and back, let the AI explain the error or try to fix it. The [error panel & backups](fehler-und-backup.md) page explains it in detail.
 
-A chat tab (in the ♿ Help+Access dock) with two functions:
+## ♿ Help & Access (Hilfe+Zugang)
 
-### Dyslexia Assistant
-Convert freely written text (spelling errors OK) into a clean FreeCAD description:
+One panel with four tabs: 🤝 Assist., 🔧 Helper (Helfer), ♿ Access (Zugang) and ❓ Help (Hilfe). F1 opens it directly.
+
+### 🤝 Assist.
+
+An assistant that answers questions about the editor itself and points at the right buttons.
+
+1. Open the ♿ panel and switch to the 🤝 Assist. tab.
+2. Ask something like "how do I translate an error?" or "how do I set up Ollama?".
+3. Press ❓ Ask or Enter.
+
+The answer comes as numbered steps. The panels and buttons it mentions light up one after another, about two seconds apart, and closed panels open on their own. The assistant uses whichever provider is selected in ⚙ Settings. With Ollama it gets a shorter system prompt that suits small local models. 🗑 Clear history empties the chat.
+
+**🔤 Technical language mode.** A switch at the top of the tab. When it is on, the assistant does not answer questions but turns a free description into precise FreeCAD terms:
+
+```
+Input:   Sphere 30mm radius. Cylinder 10mm radius 60mm height through the centre
+
+Output:  Part::Sphere Radius=30 mm, centre at origin.
+         Part::Cylinder Radius=10 mm, Height=60 mm, Placement.Base=App.Vector(0, 0, -30).
+         Part::Cut: Base=sphere, Tool=cylinder.
+```
+
+You check the result, correct it if needed and paste it into FC11. Local models produce much more reliable code from this kind of input than from free text. The background is in the [Ollama field report](OLLAMA_ERFAHRUNGEN.md#new-insights-natural-language-vs-technical-terminology).
+
+### 🔧 Helper (Helfer)
+
+Two functions for people who find writing or describing things hard.
+
+**Dyslexia assistant.** Write freely, spelling mistakes included, and the AI turns it into a clean FreeCAD description:
+
 ```
 i need a box with hole to screw on the wall
-→ AI corrects → "A rectangular bracket with mounting hole for wall attachment"
+→ "A rectangular bracket with a mounting hole for wall attachment"
 ```
-- Real-time spell checking while typing (using `pyspellchecker`)
-- Diff view of corrections (red = removed, green = added)
-- Result can be transferred directly into the editor
 
-### Send Text + Image to AI (Vision)
-- **📎 Attach image** – file dialog with provider-specific formats
-- **📋 From clipboard** – Ctrl+V or button
-- **Drag & Drop** – drag image file directly into the input field
-- Thumbnail preview with image size display and ✕ button
-- Warning when the selected model does not support vision
-- Allowed formats are loaded automatically per provider (no hardcoding)
+Spelling is checked while you type (with `pyspellchecker` installed). A diff view shows what was changed, red for removed and green for added text. The result can go straight into the editor.
+
+**Text and image to the AI (vision).** Attach an image with 📎, paste it from the clipboard with Ctrl+V or 📋, or drag the file into the input. A thumbnail with the image size appears, ✕ removes it. If the selected model cannot process images, you get a warning. The accepted formats depend on the provider:
 
 | Provider | Vision models | Formats |
-|----------|--------------|---------|
-| Ollama (Local) | llava, bakllava, moondream, minicpm-v | JPEG, PNG, WebP, GIF, BMP |
-| Anthropic (Claude) | claude-3+ | JPEG, PNG, GIF, WebP |
-| OpenAI (ChatGPT) | gpt-4o, gpt-4-turbo | JPEG, PNG, GIF, WebP |
-| Gemini (Google) | gemini-1.5+ | JPEG, PNG, GIF, WebP, HEIC + more |
-| OpenRouter (Cloud) | model-dependent | JPEG, PNG, GIF, WebP |
+|----------|---------------|---------|
+| Ollama | llava, bakllava, moondream, minicpm-v | JPEG, PNG, WebP, GIF, BMP |
+| Anthropic | Claude 3 and newer | JPEG, PNG, GIF, WebP |
+| OpenAI | gpt-4o, gpt-4-turbo | JPEG, PNG, GIF, WebP |
+| Gemini | Gemini 1.5 and newer | JPEG, PNG, GIF, WebP, HEIC and more |
+| OpenRouter | depends on the model | JPEG, PNG, GIF, WebP |
 
-## ⚠ Error Panel
+### ♿ Access (Zugang)
 
-One single surface (no page switching): output, runtime errors and the test
-sandbox share the same field. Buttons: 🧪 Test · 🔧 AI fix · 🔍 Translate ⇄
-🔙 Original (in place) · 🐛 AI explains · 🗑 Clear.
+Settings for limited vision, motor difficulties and personal taste. Everything is saved and restored on the next start.
 
-See [Error Panel & Sandbox / Backup System](fehler-und-backup.md) for details.
+**Vision**
 
----
+| Setting | Effect |
+|---------|--------|
+| UI font size (8 to 24 pt) | Changes all labels live |
+| Editor font size (8 to 24 pt) | Changes the code font |
+| High contrast | White on black for the whole interface, overrides the theme |
+| Icons with text | Toolbar buttons show emoji and name instead of the emoji alone |
 
-## 🎤 Voice Control Panel
+**Motor**
 
-Operate the workbench by voice — fully local and offline (Vosk + PulseAudio),
-no external provider. Navigate panels, trigger actions, and dictate text into
-the editor or the AI question field. Click **🎤 Zuhören** or press **F4**; it
-stops automatically at the speech pause (no key to hold). Three big mode buttons
-switch between **🧭 Befehle**, **✍ Editor** and **✍ KI**.
+| Setting | Effect |
+|---------|--------|
+| Button size | Normal, large or extra large (26, 34 or 42 px high) |
+| Keyboard mode | Alt+1 to Alt+0 open the visible panels in toolbar order. The tooltip shows the key |
+| Simple view | Hides the less common panels from the toolbar |
 
-See [Voice Control](sprachsteuerung.md) for the full command list and setup.
+**Plain language**
 
----
+| Setting | Effect |
+|---------|--------|
+| AI answers in plain language | Short sentences, no jargon |
+| Explain technical terms | The AI explains each term right after using it |
+| Shorter AI answers | Compact answers without long explanations |
 
-## 🤝 Assistant Panel
+**General**
 
-An interactive step-by-step assistant with two modes:
+| Setting | Effect |
+|---------|--------|
+| Tooltips always visible | Tooltips appear immediately |
+| Reduce animations | Button highlights last 0.3 s instead of 1.8 s |
 
-### Normal Help Mode
+### ❓ Help (Hilfe)
 
-Answers questions about the editor and highlights the relevant buttons and panels directly.
-
-**Usage:**
-1. Click `🤝 Assist.` in the toolbar
-2. Type a question in the input field, e.g.:
-   - *"how do I translate an error?"*
-   - *"how do I set up Ollama?"*
-   - *"how do I use plan mode?"*
-3. Press **❓ Ask** or Enter
-4. The AI responds in numbered steps
-5. The mentioned panels/buttons light up automatically in sequence (2.2 s interval)
-   – closed panels open automatically
-
-**Notes:**
-- Works with the currently selected AI provider (⚙ Settings)
-- For Ollama (local) a compact system prompt is used — for cloud providers the more detailed one
-- **🗑 Clear history** empties the chat display
-
-### 🔤 Technical Language Mode (Natural Language → FreeCAD Terminology)
-
-Toggle at the top of the Assistant panel → the assistant translates
-free-form descriptions into structured FreeCAD terminology.
-
-**Why this is useful:**
-Ollama produces significantly more reliable code when given structured
-terminology as input instead of free-form text. Technical language mode
-is the first step in the two-stage workflow:
-
-```
-[Technical language mode ON]
-Input:   "Sphere 30mm radius. Cylinder 10mm radius 60mm height through the centre"
-Output:
-  Part::Sphere Radius=30 mm, centre at origin.
-  Part::Cylinder Radius=10 mm, Height=60 mm, Placement.Base=App.Vector(0, 0, -30).
-  Part::Cut: Base=sphere, Tool=cylinder.
-
-[Technical language mode OFF]
-Paste this terminology into the FC11 input field → generate code
-```
-
-The terminology can be reviewed and corrected before being passed on.
+The built-in documentation in German, covering all panels, workflows, shortcuts and known limitations. The search field filters the sections as you type and opens the ones that match.
 
 ---
 
-## ♿ Accessibility Panel
-
-Adjustments for visual impairment, motor difficulties, and personal preferences. All settings are
-saved and automatically restored on the next start.
-
-### 👁 Visual
-
-| Setting | Function |
-|---------|----------|
-| **UI font size** (slider 8–24 pt) | Adjust font size of all labels live |
-| **Editor font size** (slider 8–24 pt) | Adjust font size in the code editor |
-| **High contrast** | All UI elements: white on black (overrides the theme) |
-| **Icons with text** | Toolbar buttons show emoji + short name, e.g. `⚙ Settings` instead of just `⚙` |
-
-### 🖐 Motor
-
-| Setting | Function |
-|---------|----------|
-| **Button size** Normal / Large / Extra large | Height of all buttons: 26 / 34 / 42 px |
-| **Keyboard mode** | Alt+1 to Alt+0 open the panels; shortcut shown in tooltip |
-| **Simple view** | Hides rarely used panels from the toolbar |
-
-### 💬 Plain Language
-
-| Setting | Function |
-|---------|----------|
-| **AI responds in plain language** | AI uses short sentences, avoids jargon |
-| **Explain technical terms automatically** | AI explains terms it uses immediately after |
-| **Keep AI responses shorter** | Compact answers without long explanations |
-
-### ⚙ General
-
-| Setting | Function |
-|---------|----------|
-| **Tooltips always visible** | Tooltip appears immediately on hover (no delay) |
-| **Reduce animations** | Button highlight lasts 300 ms instead of 1,800 ms |
-
----
-
-[← Prev: The User Interface](oberflaeche.md) | [Home](../README.md) | [Next: Feature Overview →](feature-overview.md)
+[← Prev: The user interface](oberflaeche.md) | [Home](../README.md) | [Next: Feature overview →](feature-overview.md)

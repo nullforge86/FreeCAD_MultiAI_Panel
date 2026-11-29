@@ -1,20 +1,41 @@
-[← Prev: Project Structure](project-structure.md) | [Home](../README.md)
+[← Prev: Project structure](project-structure.md) | [Home](../README.md)
 
-# Known Limitations
+# Known limitations
 
-| Problem | Cause | Solution |
-|---------|-------|----------|
-| Emojis displayed as outlines in Flatpak | Flatpak sandbox blocks system emoji fonts | Use native package or AppImage |
-| FC12/FC13 disabled for Ollama | Too complex for local models | Use Claude (Anthropic) or GPT-4o |
-| API keys stored unencrypted | FreeCAD settings have no encryption | Do not use production keys |
-| Large files (>2,000 lines) | AI context window is limited | Load only relevant sections into the input field |
-| Ollama not found | Service is not running | Run `ollama serve` in the terminal |
-| Ollama produces poor FreeCAD code | General model without code focus | Install `ollama pull qwen2.5-coder:7b` |
-| Aborting a run only stops between Python lines | A running FreeCAD C++ operation cannot be interrupted | Wait for the current operation; the abort takes effect at the next line |
-| Stopping an AI request waits for the next chunk | The stream breaks at the next received line, not mid-socket | A fully stalled provider still ends via the 120 s timeout |
+## Language
 
-If you want, I can split or expand any of these into separate troubleshooting pages.
+| Limitation | Details |
+|------------|---------|
+| The interface is German only | These docs use English names. Buttons can be matched by their emoji, and the [interface page](oberflaeche.md#the-ten-panels) lists the German labels |
+| Error translation goes into German only | 🐛 AI explains and 🔧 AI fix still work with the original English message |
+| Voice control understands German only | The available speech models and commands are German |
+
+## AI
+
+| Problem | Cause | What helps |
+|---------|-------|------------|
+| FC12 and FC13 are blocked for Ollama | Local models fail at PartDesign and at continuing existing code | Use Claude or GPT-4o. For simple parts with Ollama, use FC11 or FC14 |
+| Ollama writes poor FreeCAD code | General models know little about the FreeCAD API | `ollama pull qwen2.5-coder:7b` and the 🔤 technical language mode |
+| Ollama is not found | The service is not running | Start it with `ollama serve` |
+| Large files over about 2,000 lines | The model's context window is limited | Send only the relevant part, or use the project context |
+| Stopping a request waits for the next chunk | The stream is closed when the next line arrives, not in the middle of a read | A provider that stops responding completely ends after the 120 second timeout |
+| API keys are stored unencrypted | FreeCAD's settings have no encryption | Use restricted keys, or keep the key in a file with `file:/path` |
+
+## Running code
+
+| Problem | Cause | What helps |
+|---------|-------|------------|
+| Stopping a run only takes effect between Python lines | A FreeCAD operation already running in C++ cannot be interrupted | Wait for the operation to return. The stop follows at the next line |
+| 🧪 Test only protects the FreeCAD document | The trial run rolls back the document transaction, nothing else | Be careful with code that writes files or changes settings |
+
+## Installation
+
+| Problem | Cause | What helps |
+|---------|-------|------------|
+| Emojis show as empty outlines in Flatpak | The sandbox blocks the system emoji fonts | Use the native package or the AppImage |
+| Packages with C libraries fail in Flatpak | The sandbox lacks the libraries | Use pure Python packages. Spell checking uses `pyspellchecker` for that reason |
+| Workbench does not appear | Wrong folder name, or wrong `Mod` folder | See [Requirements & installation](requirements.md#finding-the-mod-folder) |
 
 ---
 
-[← Prev: Project Structure](project-structure.md) | [Home](../README.md)
+[← Prev: Project structure](project-structure.md) | [Home](../README.md)

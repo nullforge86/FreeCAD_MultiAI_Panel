@@ -1,97 +1,84 @@
-[← Prev: Setting Up AI Providers](setting-up-ai-providers.md) | [Home](../README.md) | [Next: Snippets, API Hints & Tools →](snippets-und-werkzeuge.md)
+[← Prev: Setting up AI providers](setting-up-ai-providers.md) | [Home](../README.md) | [Next: Snippets, API hints & tools →](snippets-und-werkzeuge.md)
 
-# FC11–FC14 – Macro from Description
+# Macros from a description (FC11 to FC14)
 
-Convert natural language directly into FreeCAD Python code.
+Four presets turn a plain description into a FreeCAD macro. They differ in how much they expect from the model, which is why not all of them work with local models.
 
-## FC11 – Macro from Description (Part Workbench)
-```
-Select preset "FC11"
-→ Type in the AI input field: "A bracket for a 20mm pipe"
-→ 🤖 Ask
-→ A complete FreeCAD Part macro is generated
-   (Box, Cylinder, Boolean operations, Placement)
-→ Review code → ✅ Replace
-```
-✅ Works with **all backends** including Ollama.
+| Preset | Produces | Ollama |
+|--------|----------|--------|
+| FC11 · Makro aus Beschreibung | A complete Part workbench macro | yes |
+| FC12 · PartDesign aus Beschreibung | A parametric PartDesign macro | no |
+| FC13 · Schrittweise aufbauen | The next block for existing code | no |
+| FC14 · Objekt-Befehle (lokal) | A macro from simple Part commands | yes, recommended |
 
-## FC12 – PartDesign from Description
-```
-Select preset "FC12"
-→ Enter description
-→ Generates a parametric PartDesign macro:
-   Body → Sketch → Constraints → Pad/Pocket
-```
-⚠️ Recommended: **Claude (Anthropic)** or **GPT-4o** — too complex for local models.
-⚠️ Disabled for Ollama.
+The prompt rules behind these presets can be viewed and changed in ⚙ Settings with **📝 FC11–FC14 Prompt-Regeln bearbeiten …**.
 
-## FC13 – Build Step by Step
-```
-Select preset "FC13"
-→ Open existing code in the editor
-→ Type in the AI input field: "Add a hole with 5mm radius at the top"
-→ 🤖 Ask
-→ Only the new code block is generated (existing code is not overwritten)
-→ ➕ Insert  →  code is appended at the end
-```
-⚠️ **Cloud models only** — disabled for Ollama.  
-Recommended: Claude (Anthropic) · GPT-4o · Groq (llama-3.3-70b) · Llama API
+## FC11: macro from a description
 
-**Why Ollama does not work here:**
-- Local 7B–8B models cannot reliably track the existing code as context
-- They redefine variables instead of reusing them (`doc = App.newDocument(...)` instead of `App.ActiveDocument`)
-- The context window of llama3 (8,192 tokens) is too small for longer macros
-- For simple Part models with Ollama: use **FC11**
+1. Choose the preset FC11.
+2. Describe the part in the AI input, for example "a bracket for a 20 mm pipe".
+3. 🤖 Ask.
+4. You get a complete macro built from Part primitives, Boolean operations and placements.
+5. Read it, then ✅ Replace or 👁 Preview.
 
-## FC14 – Object Commands (local)
-```
-Select preset "FC14 · Object commands (local)"
-→ Enter description
-→ Generates macros using simple Part commands only:
-   Box, Cylinder, Sphere, Cut, Fuse
-   (no PartDesign, no Sketch, no GUI dialogs)
-```
-✅ Ideal for **local models (Ollama)** and for AI **JSON tool-calling** — the structured commands are converted to Python code automatically.
+FC11 works with every provider, Ollama included. The generated code goes through an automatic correction step that fixes the mistakes local models make most often. The [Ollama field report](OLLAMA_ERFAHRUNGEN.md#the-three-safety-net-files) explains how.
 
----
+## FC12: PartDesign from a description
 
-## Skills – domain knowledge appended automatically
+Same procedure, but the result is a parametric PartDesign macro: body, sketch, constraints, pad or pocket.
 
-If your description mentions screws, threads, holes or metric sizes
-(M3, M6 …), the dimension table from `data/skills/fastener-hole.md`
-(clearance, tap-drill and counterbore holes, M2–M12) is appended to the
-FC11 prompt automatically — the AI uses real dimensions instead of guessing.
+Local models get sketches and constraints wrong so often that FC12 is blocked for Ollama. Use Claude, GPT-4o, GitHub Copilot or OpenRouter.
 
-## AGENTS.md – project instructions
+## FC13: build step by step
 
-An `AGENTS.md` file next to the open file (or in your home directory) is
-detected automatically and appended to the FC11 prompt. Example `~/AGENTS.md`:
+1. Open the existing macro in the editor.
+2. Choose FC13 and describe the next step, for example "add a hole with 5 mm radius at the top".
+3. 🤖 Ask.
+4. Only the new block is generated. Your existing code stays as it is.
+5. ➕ Insert appends it.
+
+FC13 is also blocked for Ollama. Recommended are Claude, GPT-4o, Groq (llama-3.3-70b) or the Llama API.
+
+The reason is that the model has to understand what already exists and continue from there. Small local models with 7 to 8 billion parameters don't manage that reliably. They create a new document with `App.newDocument()` instead of using `App.ActiveDocument`, define variables a second time under new names, and with llama3's 8,192-token window they lose track of longer macros altogether. For simple parts with Ollama, FC11 is the better choice.
+
+## FC14: object commands
+
+FC14 only uses Box, Cylinder, Sphere, Cut and Fuse. No PartDesign, no sketches, no dialogs. That small vocabulary is what local models handle best.
+
+FC14 also uses JSON tool calling: instead of writing Python, the model returns structured commands such as `box` or `cut`, and the editor turns them into Python code. With Ollama this runs over Ollama's tool interface, which forces the model into the JSON format. With cloud providers the same commands are requested through the prompt. The system prompt template "🤖 FreeCAD AI FC14 JSON Tools" in ⚙ Settings is made for this.
+
+## Extra knowledge added automatically
+
+### Skills
+
+If an FC11 description mentions metric sizes (M3, M6 …), holes, counterbores or countersinks, or uses the German words Schraube, Gewinde or Loch, the table from `data/skills/fastener-hole.md` is added to the prompt. It covers clearance holes, tap drill holes and counterbores from M2 to M12, so the AI works with real dimensions instead of guessing.
+
+### AGENTS.md
+
+An `AGENTS.md` file holds instructions that apply to a whole project. For FC11 the editor looks for it next to the open file. If no file is open, it looks in your home folder. Its content is added to the prompt. Example:
+
 ```
 All dimensions in mm. Default material: aluminium.
 ```
 
----
+## Better results with Ollama: technical language first
 
-## Tip: Technical Language Mode for better Ollama results
+Local models produce noticeably more reliable code from precise FreeCAD terms than from everyday language. The 🤝 Assist. tab in the ♿ panel has a **🔤 technical language mode** for exactly this:
 
-Ollama produces more reliable code when given **structured FreeCAD terminology** as
-input instead of free-form text. The **Assistant Tab** has a toggle for this:
+1. Switch on 🔤 technical language mode.
+2. Enter your description, for example "sphere 30 mm radius, cylinder 10 mm radius 60 mm high, cut through the centre".
+3. The assistant answers with:
 
-```
-Open 🤝 Assist. panel
-→ Enable "🔤 Technical language mode"
-→ Enter a natural description:
-  "Sphere 30mm radius, cylinder 10mm radius 60mm height cut through the centre"
-→ Assistant outputs structured terminology:
-  Part::Sphere Radius=30 mm, centre at origin.
-  Part::Cylinder Radius=10 mm, Height=60 mm, Placement.Base=App.Vector(0, 0, -30).
-  Part::Cut: Base=sphere, Tool=cylinder.
-→ Paste this terminology into FC11 → generate code
-```
+   ```
+   Part::Sphere Radius=30 mm, centre at origin.
+   Part::Cylinder Radius=10 mm, Height=60 mm, Placement.Base=App.Vector(0, 0, -30).
+   Part::Cut: Base=sphere, Tool=cylinder.
+   ```
 
-The result is significantly more precise than the direct NL→Code path, because Ollama
-only has to handle one clearly defined task per step.
+4. Check and correct it if needed, then paste it into FC11.
+
+Splitting the work this way gives the model one clear task per step, which it handles far better than doing both at once.
 
 ---
 
-[← Prev: Setting Up AI Providers](setting-up-ai-providers.md) | [Home](../README.md) | [Next: Snippets, API Hints & Tools →](snippets-und-werkzeuge.md)
+[← Prev: Setting up AI providers](setting-up-ai-providers.md) | [Home](../README.md) | [Next: Snippets, API hints & tools →](snippets-und-werkzeuge.md)

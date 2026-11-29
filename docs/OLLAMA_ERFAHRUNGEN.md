@@ -1,21 +1,20 @@
-[← Prev: Keyboard Shortcuts](keyboard-shortcuts.md) | [Home](../README.md) | [Next: Project Structure →](project-structure.md)
+[← Prev: Keyboard shortcuts](keyboard-shortcuts.md) | [Home](../README.md) | [Next: Project structure →](project-structure.md)
 
-# Ollama + FreeCAD — An Honest Field Report
+# Ollama and FreeCAD: an honest field report
 
-This document is not a tutorial. It is an honest account from a real development project —
-including all the mistakes, detours, setbacks, and what actually worked in the end.
+This is not a tutorial. It is an account of what happened when we tried to make local
+language models write FreeCAD macros: the mistakes, the detours, and what worked in the end.
 
-It emerged from a collaboration between the project developer and **Claude (Anthropic)** —
-an AI assistant that helped write the code, debug issues, and draft this documentation.
-The "we" in this document means exactly that: a human and an AI fighting together
-against the quirks of local language models.
+The project was developed together with **Claude (Anthropic)**, an AI assistant that helped
+write the code, track down bugs and draft this documentation. So "we" in this text means
+a human and an AI working through the quirks of local models together.
 
 Target audience: developers who want to integrate Ollama into a FreeCAD toolchain
 and are looking for a realistic assessment before they start.
 
 ---
 
-## The Starting Point
+## The starting point
 
 The goal sounded simple: the user describes in plain language what they want to build
 ("Create a cube with a central hole"), and Ollama generates a working FreeCAD Python macro.
@@ -24,7 +23,7 @@ What sounds simple turned out to be considerably harder than expected.
 
 ---
 
-## The Four Installed Models — A Comparison
+## Four models compared
 
 Four Ollama models were used and compared in real operation.
 All run locally on the same hardware.
@@ -42,9 +41,10 @@ The context window determines how much text (system prompt + user request +
 existing code) the model can "see" at the same time.
 
 - **8,192 tokens (llama3):** Sufficient for simple single requests. With
-  FC13 (step-by-step) the existing code is sent as context —
-  that fills the window quickly. After just a few steps the model
-  "forgets" what came at the beginning.
+  FC13 (step by step), the existing code is sent as context,
+  and that fills the window quickly. After a few steps the model
+  "forgets" what came at the beginning. This is one of the reasons
+  FC13 is now blocked for Ollama.
 
 - **16,384 tokens (codellama):** Good for pure coding tasks. The model
   is specialised on code but knows the FreeCAD-specific API
@@ -55,24 +55,25 @@ existing code) the model can "see" at the same time.
   and hallucinates fewer fake types. Clearly recommended
   when code quality matters more than speed.
 
-- **131,072 tokens (llama3.1):** Enormous context window — good for
+- **131,072 tokens (llama3.1):** A huge context window, good for
   conversational scenarios and long documents. For FreeCAD code generation
   not better than qwen2.5-coder, but ideal when the entire macro code
   should be sent as context.
 
 ### Why `num_ctx` must be set explicitly
 
-Ollama uses only 2,048 tokens as the active context window by default —
-even if the model technically supports 131,072. The value must be
-set explicitly in the API request:
+By default Ollama uses an active context window of only 2,048 tokens,
+even if the model supports 131,072. The value has to be set explicitly
+in the API request:
 
 ```python
-"options": {"num_ctx": 8192}   # default in the panel
+"options": {"num_ctx": 8192}   # the editor's default
 ```
 
-In the AI panel, `num_ctx` is adjustable via a slider.
-The default is 8,192 — a compromise between memory usage and quality.
-For FC13 (step-by-step) it should be set to at least 16,384 when using llama3.1.
+The editor sets it through the **Context** field in ⚙ Settings, stored per model.
+The default of 8,192 is a compromise between memory use and quality.
+If you send long macros or a project map along, raise it to 16,384 or more
+with llama3.1 or qwen2.5-coder.
 
 ---
 
@@ -104,7 +105,7 @@ curl -fsSL https://ollama.com/install.sh | sh
 ollama pull llama3        # 8B parameters, approx. 4.7 GB
 ```
 
-### FreeCAD as Flatpak — a world of its own
+### FreeCAD as Flatpak: a world of its own
 
 FreeCAD is frequently installed as a Flatpak. The Flatpak runs in an
 isolated sandbox with its own Python interpreter at:
@@ -139,7 +140,7 @@ flatpak run --command=python3 org.freecad.FreeCAD -c \
 
 ---
 
-## What Ollama is genuinely good at
+## What Ollama does well
 
 - Producing syntactically valid Python code
 - Creating simple FreeCAD Part Workbench objects
@@ -149,7 +150,7 @@ flatpak run --command=python3 org.freecad.FreeCAD -c \
 
 ---
 
-## What Ollama cannot do — the complete list
+## What Ollama cannot do
 
 ### 1. Know the FreeCAD API
 
@@ -179,7 +180,7 @@ and do not exist in FreeCAD:
 #### Hallucinated methods
 
 ```python
-# WRONG — generated by Ollama:
+# WRONG, generated by Ollama:
 fusion = doc.addObject("Part::Fuse", "Fusion")
 fusion.Add(box)       # .Add() does not exist on Part::Fuse
 fusion.Add(cylinder)
@@ -192,7 +193,7 @@ fusion.Tool = cylinder
 #### Wrong property names
 
 ```python
-# WRONG — Part::Cylinder has no .Length:
+# WRONG, Part::Cylinder has no .Length:
 cylinder.Length = 80
 
 # CORRECT:
@@ -201,8 +202,8 @@ cylinder.Height = 80
 
 #### Completely wrong API system
 
-One tested model (C3D-v0) generated **CadQuery code** instead of FreeCAD code —
-a completely different Python CAD framework. The code was syntactically correct
+One tested model (C3D-v0) generated **CadQuery code** instead of FreeCAD code.
+CadQuery is a completely different Python CAD framework. The code was syntactically correct
 and semantically meaningful, but unusable in FreeCAD.
 
 ### 2. Consistently follow instructions
@@ -215,14 +216,14 @@ box = doc.addObject("Part::Box", "Box")
 box.Length = 40
 
 The box was created successfully with dimensions 40x40x40mm.
-# ^ not Python — causes SyntaxError
+# ^ not Python, causes a SyntaxError
 ```
 
-This is not an occasional error — it happens constantly.
+This is not an occasional slip. It happens all the time.
 
 **What helped:**
-The output instruction ("Python code only") must appear at the **end** of the system prompt,
-not at the beginning. Local models tend to prioritise the last instruction they see.
+The output instruction ("Python code only") has to appear at the **end** of the system prompt.
+Placing it only at the beginning does not work. Local models tend to prioritise the last instruction they see.
 An instruction placed early in the prompt is overridden by rules that follow later.
 
 ### 3. Process long prompts
@@ -239,22 +240,22 @@ is too complex for local models. Generated code regularly contained
 incorrect constraint syntax and missing Body assignments. This mode
 was disabled for Ollama in the project.
 
-### 4b. FC13 — Step-by-step: not with Ollama
+### 4b. FC13 (step by step): not with Ollama
 
 FC13 is a special mode: the existing macro code is sent as context,
-and the model should only append the next block — without redefining
-existing variables, without repeating `import`, without duplicating
+and the model should only append the next block, without redefining
+existing variables, repeating `import` or duplicating
 `doc = App.ActiveDocument`.
 
-This sounds simpler than writing a complete macro — but it is not.
+That sounds easier than writing a complete macro. It is not.
 The model has to understand what already exists and what is still missing.
 It must reuse variable names from the existing code consistently.
 
 **Typical errors from local models in FC13:**
 
-- `import FreeCAD as App` is repeated → `SyntaxError` from
-  duplicate imports (harmless), but doc is reset to None
-  if no `App.ActiveDocument` exists
+- `import FreeCAD as App` and `doc = App.ActiveDocument` are repeated.
+  The duplicate import is harmless, but `doc` becomes None
+  if no document is active at that moment
 - `doc = App.newDocument(...)` instead of `doc = App.ActiveDocument` →
   opens a new empty document and loses the previous state
 - Variables from previous steps are recreated with different
@@ -275,7 +276,7 @@ work more reliably than technical terminology.
 
 ---
 
-## Mistakes WE made
+## Mistakes we made
 
 This is the part most documentation leaves out. Not all problems
 came from Ollama. Some came from our own code.
@@ -291,7 +292,7 @@ _CODE_STARTS = ("import ", "from ", "def ", "doc", "box", "zyl", ...)
 ```
 
 **The problem:** Lines like `cylinder = doc.addObject(...)` start with
-`cylinder` — a variable name that was not in the list.
+`cylinder`, a variable name that was not in the list.
 The filter classified this line as text and commented it out.
 
 **The result:**
@@ -316,7 +317,7 @@ re.match(r"^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*\s*[\(\[=]", line
 ### The filter applied to all responses
 
 The explanatory-text filter was designed for FC11/FC12/FC13 (natural-language modes).
-It was accidentally applied to **all** AI responses — including regular preset responses
+By accident it was applied to **all** AI responses, including regular preset responses
 that already returned pure Python code. There it damaged code that was previously correct.
 
 **Fix:** Flag `_nl_antwort_aktiv` that is only set for FC11/FC12/FC13.
@@ -343,7 +344,7 @@ The `_worker_mit_system` function ran in a separate thread.
 It still read Qt widgets from the main thread:
 
 ```python
-# WRONG — Qt widget access from worker thread:
+# WRONG, Qt widget access from a worker thread:
 preset = getattr(self, "_preset_box", None)
 preset_name = preset.currentText()  # race condition possible
 ```
@@ -355,7 +356,7 @@ during an AI request. Values must be captured in the main thread before the thre
 
 The embedded FreeCAD 3D viewport was taken out of FreeCAD via `setParent()`
 and embedded in the editor. This Qt call internally triggers a complete
-relayout of the main window — all dock panels (AI, Actions, etc.) were hidden.
+relayout of the main window, and all dock panels (AI, Actions and so on) disappeared.
 
 The user saw an empty window without panels after opening the preview.
 
@@ -370,14 +371,14 @@ The user saw an empty window without panels after opening the preview.
 No single measure solves the problem. Only the combination makes
 the system usable:
 
-**Track 1 — Prompt optimisation:**
+**Track 1: better prompts**
 - Keep prompts under 50 lines
 - Context prefix: `"FreeCAD Part Workbench:\n"` before every user request
-- Output instruction at the beginning AND at the end of the prompt
+- Output instruction at the beginning and, above all, at the end of the prompt
 - Concrete descriptive terms instead of technical jargon
 - One good code example in the prompt is more effective than ten rules
 
-**Track 2 — Automatic post-processing:**
+**Track 2: automatic post-processing**
 - Automatically replace all known fake types
 - `.Add(x)` → `.Base = x` / `.Tool = x`
 - `cylinder.Length` → `cylinder.Height`
@@ -402,11 +403,11 @@ Without this log we would have been groping in the dark.
 Not every task is suitable for Ollama. It does not help to keep
 confronting the model with complex tasks it cannot handle.
 Set clear limits: FC12 (PartDesign) and complex step-by-step modes
-are disabled for Ollama — with a clear error message for the user.
+are disabled for Ollama, with a clear error message for the user.
 
 ---
 
-## New Insights: Natural Language vs. Technical Terminology
+## New insights: natural language vs. technical terminology
 
 This is one of the most important insights from the further course of the project.
 
@@ -425,7 +426,7 @@ natural-language description, systematic errors arise:
 the generated code is significantly more reliable.**
 
 Technical terminology here means a compact intermediate format that precisely
-names the objects, dimensions and operations — without natural-language ambiguity:
+names the objects, dimensions and operations, without the ambiguity of everyday language:
 
 ```
 **Sphere**
@@ -441,8 +442,8 @@ Part::Box Length=60 mm, Width=60 mm, Height=10 mm, Placement.Base=App.Vector(-30
 Part::Box Length=40 mm, Width=40 mm, Height=10 mm, Placement.Base=App.Vector(-20, -20, 20).
 ```
 
-Ollama then only needs to mechanically produce Python code from this input —
-no interpretation, no inference about dimensions or positions.
+Ollama then only has to turn this input into Python code mechanically.
+There is nothing left to interpret and no dimensions or positions to guess.
 That is a task it handles significantly better.
 
 ### The two-step approach: NL → terminology → code
@@ -457,7 +458,7 @@ This yields an effective strategy:
 
 The user can review and correct between steps.
 This is slower than a direct NL→code path, but significantly
-more reliable — because Ollama receives a clearly defined and
+more reliable, because Ollama gets a clearly defined and
 solvable sub-task at each step.
 
 ### Why the fully automated two-step path failed
@@ -473,12 +474,12 @@ This revealed three problems:
 
 2. **Errors in the first step block the second.**
    If the translator got the dimensions wrong, the code generator
-   received wrong values from the start — without the user being able to intervene.
+   received wrong values from the start, and the user had no chance to step in.
 
 3. **Invisible intermediate result.**
    The terminology was never shown. The user ended up seeing code
-   with wrong values, not knowing why — because the
-   translation ran hidden.
+   with wrong values and no idea why, because the
+   translation ran out of sight.
 
 **Solution:** The terminology translator is now a deliberately toggleable
 mode in the Assistant tab (🔤 Technical language mode). The user sees the
@@ -514,17 +515,17 @@ Ollama (from terminology):
 
 ---
 
-## The Three Safety-Net Files
+## The three safety-net files
 
 The safety net for generated Ollama code consists of three
 specialised files that work together:
 
-### 1. `data/freecad_beispiele.py` — Preventive layer (few-shot RAG)
+### 1. `data/freecad_beispiele.py`: preventive layer (few-shot examples)
 
 Before Ollama sees the request, the system searches this database
 for matching task-code pairs and inserts them as examples into the
 prompt. Ollama learns from concrete examples what correct
-FreeCAD API calls look like — without having to explain it in the prompt.
+FreeCAD API calls look like, without long explanations in the prompt.
 
 Scoring: exact tag match = 5 pts, alias (DE↔EN) = 3 pts,
 partial word = 1 pt. The best matching example is placed in the prompt.
@@ -532,7 +533,7 @@ partial word = 1 pt. The best matching example is placed in the prompt.
 **Effect:** Many hallucinations never happen because
 the model has a correct counter-example in the context.
 
-### 2. `editor/ki/kod_korrektor.py` — Corrective layer
+### 2. `editor/ki/kod_korrektor.py`: corrective layer
 
 After generation, the produced code runs through an automatic
 correction pipeline:
@@ -543,14 +544,15 @@ correction pipeline:
   `.Add(obj)` → `.Base = obj` / `.Tool = obj`
 - Wrong property names:
   `cylinder.Length` → `cylinder.Height`
-- CadQuery calls (`Part.makeBox(...)`) are rewritten to `doc.addObject(...)`
-  where possible
+- Direct shape calls such as `Part.makeBox(...)` are rewritten to
+  `doc.addObject("Part::Box", ...)` where possible, so the result is a
+  parametric object in the document tree
 - `Part::Feature` and `.Shape =` lines are removed
   (produce unnecessary copies)
 - `Part::Compound` is converted to `Part::Fuse` by context
   or treated as a stacking scenario
 
-### 3. `editor/ki/kod_analyse.py` — Protective layer (pre-execution)
+### 3. `editor/ki/kod_analyse.py`: protective layer before execution
 
 Before the code is actually executed, this file checks whether
 any known phantom types are still in the code that the corrector
@@ -564,15 +566,15 @@ This check is the last line of defence.
 ```
 User input (terminology or natural language)
          ↓
-[freecad_beispiele.py] — insert matching examples into the prompt
+[freecad_beispiele.py]  insert matching examples into the prompt
          ↓
 Ollama generates code
          ↓
-[kod_korrektor.py] — automatically fix known errors
+[kod_korrektor.py]  fix known errors automatically
          ↓
-[kod_analyse.py] — check residual risk, abort on phantom types
+[kod_analyse.py]  check what is left, abort on phantom types
          ↓
-exec() — only clean code reaches this point
+exec()  only clean code gets this far
 ```
 
 No single step is error-free. Only all three together make
@@ -580,7 +582,7 @@ the system usable in everyday work.
 
 ---
 
-## Concrete Recommendations
+## Recommendations
 
 1. **Never rely on the prompt alone.**
    Local models do not consistently follow rules. A downstream
@@ -625,19 +627,19 @@ the system usable in everyday work.
 
 Ollama is a good choice when privacy, cost, and offline operation
 are the priority. For FreeCAD-specific code generation, the limits of local
-models are noticeable — and sometimes frustrating.
+models are noticeable, and sometimes frustrating.
 
 The work was worth it nonetheless: the entire infrastructure
 (prompts, filters, fake-type detection, corrections) is model-independent.
-With Claude or GPT-4o the same architecture works — and produces
+The same architecture works with Claude or GPT-4o and produces
 far fewer errors there, because those models know the FreeCAD API
 and follow instructions.
 
 Anyone starting with Ollama should bring realistic expectations:
 it will not be error-free. But with enough post-processing it becomes usable.
-And you learn more about your own codebase than expected —
+And you learn more about your own codebase than you expect,
 because you have to catch every model error yourself.
 
 ---
 
-[← Prev: Keyboard Shortcuts](keyboard-shortcuts.md) | [Home](../README.md) | [Next: Project Structure →](project-structure.md)
+[← Prev: Keyboard shortcuts](keyboard-shortcuts.md) | [Home](../README.md) | [Next: Project structure →](project-structure.md)

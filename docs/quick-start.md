@@ -1,30 +1,25 @@
-[Home](../README.md) | [Next: Requirements & Installation →](requirements.md)
+[Home](../README.md) | [Next: Requirements & installation →](requirements.md)
 
-# Quick Start
+# Quick start
 
-A short quick-start to get the workbench running.
+The short version for people who know their way around FreeCAD. If anything here is unclear, the next page explains each step in detail.
 
-1. Install required package:
+1. Install the required package:
 
-```bash
-pip install requests
-```
+   ```bash
+   pip install requests
+   ```
 
-2. Place the folder in your FreeCAD Mod directory, named exactly `FreeCAD_MultiAI_Panel` (no spaces).
+   Use the Python that FreeCAD runs on. With Flatpak and AppImage that is not your system Python, see [Requirements & installation](requirements.md).
 
-3. Restart FreeCAD. The workbench "FreeCAD MultiAI Panel" will appear in the workbench menu.
+2. Copy or link the repository into FreeCAD's `Mod` folder and name the folder exactly `FreeCAD_MultiAI_Panel`, without spaces.
 
-4. Configure an AI provider in the Welcome dialog or skip and configure later from the settings.
+3. Restart FreeCAD and pick **FreeCAD MultiAI Panel** from the workbench list.
 
-## Platform notes
+4. The welcome dialog asks for an AI provider. Choose one now or skip it. You can change everything later in the ⚙ Settings panel.
 
-- Flatpak: use the embedded Python to install optional packages (see `docs/requirements.md`).
-- AppImage: restart FreeCAD after installing packages; you may have to target the embedded Python inside the AppImage.
-
-## Workflow note
-
-The integrated AI workflow (see `docs/ki-workflow.md`) demonstrates how AI support fits into development — from presets to streaming and tool-based FC14 calls.
+To try it out, open a new tab, type a few lines of FreeCAD Python and press **F5**. For your first AI request, the [AI workflow](ki-workflow.md) page is a good place to start.
 
 ---
 
-[Home](../README.md) | [Next: Requirements & Installation →](requirements.md)
+[Home](../README.md) | [Next: Requirements & installation →](requirements.md)

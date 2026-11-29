@@ -1,43 +1,51 @@
-[← Prev: First Start & Welcome](erststart.md) | [Home](../README.md) | [Next: Panels in Detail →](panels.md)
+[← Prev: First start](erststart.md) | [Home](../README.md) | [Next: Panels in detail →](panels.md)
 
-# The User Interface
+# The user interface
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────────────┐
-│ │ ⚙ │ 🤖 │ 🎛 │ 🧩 │ 📂 │ 🧰 │ 🔧 │ 🎤 │ ⚠ │ ♿ │                              │
-├──────────────┬───────────────────────────────────────────────────────────────────────┤
-│              │                                                                       │
-│  Dock Panel  │         Code Editor (Multi-Tab)                                       │
-│  (dockable   │                                                                       │
-│   left or    │                                                                       │
-│   right)     │                                                                       │
-│              ├───────────────────────────────────────────────────────────────────────┤
-│              │  ⚠ Error Panel (bottom, collapsible)                                  │
-└──────────────┴───────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ ⚙ │ 🤖 │ 🎛 │ 🧩 │ 📂 │ 🧰 │ 🔧 │ 🎤 │ ⚠ │ ♿ │                               │
+├──────────────┬───────────────────────────────────────────────────────────┤
+│              │                                                           │
+│  Dock panel  │   Code editor (tabs)                                      │
+│  (left or    │                                                           │
+│   right)     │                                                           │
+│              ├───────────────────────────────────────────────────────────┤
+│              │   ⚠ Error panel (bottom, collapsible)                     │
+└──────────────┴───────────────────────────────────────────────────────────┘
 ```
 
-**Toolbar buttons** toggle the 10 panels on and off (🧩 Snippets & API and 🧰 Tools & Library are each one panel with two sub-tabs; 🎤 Sprache is offline voice control — see [Voice Control](sprachsteuerung.md)). By default buttons show only the emoji (32 px). In the `♿ Help+Access` dock → `♿ Access` tab, labels can be enabled, e.g. `⚙ Settings`.
+The editor sits in the middle. Around it you open panels as you need them. Each toolbar button switches one panel on or off. By default the buttons show only their emoji. If you prefer text, turn on **Icons with text** in the ♿ panel under the ♿ Access tab.
 
-All panels can be:
-- **Freely moved** (drag the title bar)
-- **Merged into tabs** (drop one panel onto another)
-- **Detached as floating windows** (double-click title bar)
-- **Shown/hidden** via toolbar button
+## The ten panels
 
-## Smart Panel Placement
+The interface is in German. The table maps the names used in this documentation to the labels you see in the app.
 
-The editor automatically detects whether a panel's preferred side is already occupied:
+| Button | Name in these docs | Label in the app | Opens on |
+|--------|-------------------|------------------|----------|
+| ⚙ | Settings | Einst. | left |
+| 🤖 | AI panel | KI | left |
+| 🎛 | Actions | Akt. | right |
+| 🧩 | Snippets & API | Snippets & API | left |
+| 📂 | File browser | Dat. | left |
+| 🧰 | Tools & Library | Tools & Bib. | right |
+| 🔧 | Tools (editing) | Werkz. | right |
+| 🎤 | Voice control | Sprache | right |
+| ⚠ | Error panel | Fehler | bottom |
+| ♿ | Help & Access | Hilfe+Zugang | right |
 
-| Situation | Behavior |
-|-----------|----------|
-| Target side free | Panel appears on the preferred side (left or right) |
-| Target side occupied | Panel automatically switches to the opposite side |
-| Both sides occupied | Panel is added as a tab to an existing panel |
+Two of these panels hold sub-tabs: 🧩 combines snippets and API hints, 🧰 combines the AI tools and the macro library. The ♿ panel has four tabs for the assistant, the helper, accessibility settings and the built-in help. [Panels in detail](panels.md) goes through each one.
 
-**⚠ Error Panel** is the only fixed element — it always appears at the bottom and never changes position.
+The two buttons with a wrench are easy to mix up. 🧰 **Tools & Library** holds ready-made FreeCAD operations and your macro collection. 🔧 **Tools** holds text editing helpers like indenting, moving lines and the code tree.
 
-**Panel layout is saved:** widths and positions of all panels are automatically saved on close and restored on the next start.
+## Arranging panels
+
+Every panel can be dragged by its title bar to another position, dropped onto another panel to share a tab group, or pulled out as a floating window with a double-click on the title bar.
+
+When you open a panel, the editor checks whether its usual side is free. If it is, the panel goes there. If that side is taken, it moves to the opposite side, and if both are occupied it joins an existing panel as a tab. The ⚠ Error panel is the exception and always stays at the bottom.
+
+Sizes and positions are saved when you close the editor and restored the next time.
 
 ---
 
-[← Prev: First Start & Welcome](erststart.md) | [Home](../README.md) | [Next: Panels in Detail →](panels.md)
+[← Prev: First start](erststart.md) | [Home](../README.md) | [Next: Panels in detail →](panels.md)
